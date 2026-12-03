@@ -6,7 +6,7 @@ notas = []
 def ler_nome():
     nome = input("> ").strip()
     while nome == "":
-        print("Nome inválido! Digite pelo menos uma letra.")
+        print("Nome inválido!")
         nome = input("> ").strip()
     return nome
 
@@ -25,17 +25,20 @@ def ler_inteiro(minimo, maximo):
 
 def ler_nota():
     nota = -1
-    while not (0 <= nota <= 10):
+    while nota < 0 or nota > 10:
         try:
             nota = float(input("> ").replace(",", "."))
         except ValueError:
             nota = -1
-        if not (0 <= nota <= 10):
+        if nota < 0 or nota > 10:
             print("Nota inválida! Digite um valor entre 0 e 10.")
     return nota
 
 
 def escolher(lista):
+    if len(lista) == 1:
+        print(f"  Selecionado: {lista[0]}")
+        return 0
     for i in range(len(lista)):
         print(f"  {i + 1} - {lista[i]}")
     return ler_inteiro(1, len(lista)) - 1
@@ -48,17 +51,27 @@ def formatar(nota):
 
 
 def media_aluno(i):
-    validas = [n for n in notas[i] if n >= 0]
-    if len(validas) == 0:
+    soma = 0
+    qtd = 0
+    for j in range(len(disciplinas)):
+        if notas[i][j] >= 0:
+            soma += notas[i][j]
+            qtd += 1
+    if qtd == 0:
         return -1
-    return sum(validas) / len(validas)
+    return soma / qtd
 
 
 def media_disciplina(j):
-    validas = [linha[j] for linha in notas if linha[j] >= 0]
-    if len(validas) == 0:
+    soma = 0
+    qtd = 0
+    for i in range(len(alunos)):
+        if notas[i][j] >= 0:
+            soma += notas[i][j]
+            qtd += 1
+    if qtd == 0:
         return -1
-    return sum(validas) / len(validas)
+    return soma / qtd
 
 
 def situacao(media):
@@ -72,7 +85,7 @@ def situacao(media):
 
 
 def exibir_menu():
-    print("\n===== SISTEMA DE NOTAS ESCOLARES =====")
+    print("\nSISTEMA DE NOTAS ESCOLARES")
     print("1 - Cadastrar aluno")
     print("2 - Cadastrar disciplina")
     print("3 - Lançar nota")
@@ -155,17 +168,20 @@ def tabela_geral():
 
 
 def estatisticas():
-    medias = [media_aluno(i) for i in range(len(alunos))]
+    medias = []
+    for i in range(len(alunos)):
+        medias.append(media_aluno(i))
     validas = [m for m in medias if m >= 0]
     if len(validas) == 0:
         print("Nenhuma nota lançada ainda.")
     else:
         maior = max(validas)
         menor = min(validas)
+        aprovados = len([m for m in validas if m >= 7])
         print(f"\nMédia da turma: {sum(validas) / len(validas):.1f}")
         print(f"Maior média: {alunos[medias.index(maior)]} ({maior:.1f})")
         print(f"Menor média: {alunos[medias.index(menor)]} ({menor:.1f})")
-        print(f"Aprovados: {len([m for m in validas if m >= 7])} de {len(validas)}")
+        print(f"Aprovados: {aprovados} de {len(validas)}")
         print("Média por disciplina:")
         for j in range(len(disciplinas)):
             print(f"  {disciplinas[j]:<20}{formatar(media_disciplina(j)):>6}")
