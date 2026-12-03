@@ -1,0 +1,241 @@
+alunos = []
+disciplinas = []
+notas = []
+
+
+def ler_nome():
+    nome = input("> ").strip()
+    while nome == "":
+        print("Nome inválido! Digite pelo menos uma letra.")
+        nome = input("> ").strip()
+    return nome
+
+
+def ler_inteiro(minimo, maximo):
+    valor = minimo - 1
+    while valor < minimo or valor > maximo:
+        try:
+            valor = int(input("> "))
+        except ValueError:
+            valor = minimo - 1
+        if valor < minimo or valor > maximo:
+            print(f"Valor inválido! Digite um número de {minimo} a {maximo}.")
+    return valor
+
+
+def ler_nota():
+    nota = -1
+    while not (0 <= nota <= 10):
+        try:
+            nota = float(input("> ").replace(",", "."))
+        except ValueError:
+            nota = -1
+        if not (0 <= nota <= 10):
+            print("Nota inválida! Digite um valor entre 0 e 10.")
+    return nota
+
+
+def escolher(lista):
+    for i in range(len(lista)):
+        print(f"  {i + 1} - {lista[i]}")
+    return ler_inteiro(1, len(lista)) - 1
+
+
+def formatar(nota):
+    if nota < 0:
+        return "-"
+    return f"{nota:.1f}"
+
+
+def media_aluno(i):
+    validas = [n for n in notas[i] if n >= 0]
+    if len(validas) == 0:
+        return -1
+    return sum(validas) / len(validas)
+
+
+def media_disciplina(j):
+    validas = [linha[j] for linha in notas if linha[j] >= 0]
+    if len(validas) == 0:
+        return -1
+    return sum(validas) / len(validas)
+
+
+def situacao(media):
+    if media < 0:
+        return "Sem notas"
+    if media >= 7:
+        return "Aprovado"
+    if media >= 5:
+        return "Recuperação"
+    return "Reprovado"
+
+
+def exibir_menu():
+    print("\n===== SISTEMA DE NOTAS ESCOLARES =====")
+    print("1 - Cadastrar aluno")
+    print("2 - Cadastrar disciplina")
+    print("3 - Lançar nota")
+    print("4 - Boletim de um aluno")
+    print("5 - Tabela geral de notas")
+    print("6 - Estatísticas")
+    print("7 - Buscar aluno por nome")
+    print("8 - Ordenar alunos (A-Z)")
+    print("9 - Remover aluno")
+    print("10 - Remover disciplina")
+    print("0 - Sair")
+
+
+def cadastrar_aluno():
+    print("Nome do aluno:")
+    nome = ler_nome()
+    if nome in alunos:
+        print("Aluno já cadastrado!")
+    else:
+        alunos.append(nome)
+        linha = []
+        for j in range(len(disciplinas)):
+            linha.append(-1)
+        notas.append(linha)
+        print("Aluno cadastrado!")
+
+
+def cadastrar_disciplina():
+    print("Nome da disciplina:")
+    nome = ler_nome()
+    if nome in disciplinas:
+        print("Disciplina já cadastrada!")
+    else:
+        disciplinas.append(nome)
+        for linha in notas:
+            linha.append(-1)
+        print("Disciplina cadastrada!")
+
+
+def lancar_nota():
+    if len(alunos) == 0 or len(disciplinas) == 0:
+        print("Cadastre alunos e disciplinas primeiro.")
+    else:
+        print("Aluno:")
+        i = escolher(alunos)
+        print("Disciplina:")
+        j = escolher(disciplinas)
+        print("Nota (0 a 10):")
+        notas[i][j] = ler_nota()
+        print("Nota lançada!")
+
+
+def boletim():
+    if len(alunos) == 0 or len(disciplinas) == 0:
+        print("Cadastre alunos e disciplinas primeiro.")
+    else:
+        print("Aluno:")
+        i = escolher(alunos)
+        iniciais = "".join([parte[0] for parte in alunos[i].split()])
+        print(f"\nBOLETIM - {alunos[i].upper()} ({iniciais})")
+        for j in range(len(disciplinas)):
+            print(f"  {disciplinas[j]:<20}{formatar(notas[i][j]):>6}")
+        media = media_aluno(i)
+        print(f"  Média: {formatar(media)} - {situacao(media)}")
+
+
+def tabela_geral():
+    if len(alunos) == 0 or len(disciplinas) == 0:
+        print("Cadastre alunos e disciplinas primeiro.")
+    else:
+        cabecalho = f"{'Aluno':<15}"
+        for d in disciplinas:
+            cabecalho += f"{d[:8]:>10}"
+        print("\n" + cabecalho + f"{'Média':>8}")
+        for i in range(len(alunos)):
+            linha = f"{alunos[i][:14]:<15}"
+            for j in range(len(disciplinas)):
+                linha += f"{formatar(notas[i][j]):>10}"
+            print(linha + f"{formatar(media_aluno(i)):>8}")
+
+
+def estatisticas():
+    medias = [media_aluno(i) for i in range(len(alunos))]
+    validas = [m for m in medias if m >= 0]
+    if len(validas) == 0:
+        print("Nenhuma nota lançada ainda.")
+    else:
+        maior = max(validas)
+        menor = min(validas)
+        print(f"\nMédia da turma: {sum(validas) / len(validas):.1f}")
+        print(f"Maior média: {alunos[medias.index(maior)]} ({maior:.1f})")
+        print(f"Menor média: {alunos[medias.index(menor)]} ({menor:.1f})")
+        print(f"Aprovados: {len([m for m in validas if m >= 7])} de {len(validas)}")
+        print("Média por disciplina:")
+        for j in range(len(disciplinas)):
+            print(f"  {disciplinas[j]:<20}{formatar(media_disciplina(j)):>6}")
+
+
+def buscar_aluno():
+    termo = input("Buscar nome: ").strip().lower()
+    achou = 0
+    for i in range(len(alunos)):
+        if termo in alunos[i].lower():
+            print(f"  {alunos[i]} (posição {i + 1})")
+            achou += 1
+    if achou == 0:
+        print("Nenhum aluno encontrado.")
+
+
+def ordenar_alunos():
+    for i in range(len(alunos) - 1):
+        for j in range(len(alunos) - 1 - i):
+            if alunos[j].lower() > alunos[j + 1].lower():
+                alunos[j], alunos[j + 1] = alunos[j + 1], alunos[j]
+                notas[j], notas[j + 1] = notas[j + 1], notas[j]
+    print("Alunos ordenados: " + ", ".join(alunos))
+
+
+def remover_aluno():
+    if len(alunos) == 0:
+        print("Não há alunos cadastrados.")
+    else:
+        print("Aluno a remover:")
+        i = escolher(alunos)
+        print(f"{alunos.pop(i)} removido!")
+        notas.pop(i)
+
+
+def remover_disciplina():
+    if len(disciplinas) == 0:
+        print("Não há disciplinas cadastradas.")
+    else:
+        print("Disciplina a remover:")
+        j = escolher(disciplinas)
+        print(f"{disciplinas.pop(j)} removida!")
+        for linha in notas:
+            linha.pop(j)
+
+
+opcao = ""
+while opcao != "0":
+    exibir_menu()
+    opcao = input("Opção: ").strip()
+    if opcao == "1":
+        cadastrar_aluno()
+    elif opcao == "2":
+        cadastrar_disciplina()
+    elif opcao == "3":
+        lancar_nota()
+    elif opcao == "4":
+        boletim()
+    elif opcao == "5":
+        tabela_geral()
+    elif opcao == "6":
+        estatisticas()
+    elif opcao == "7":
+        buscar_aluno()
+    elif opcao == "8":
+        ordenar_alunos()
+    elif opcao == "9":
+        remover_aluno()
+    elif opcao == "10":
+        remover_disciplina()
+    elif opcao != "0":
+        print("Opção inválida!")
+print("Programa encerrado.")
