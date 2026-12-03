@@ -39,6 +39,4 @@ Todo o programa está em um único arquivo, `main.py`, dividido em:
 - 8 funções com retorno e 11 procedimentos
 - Menu interativo e validação de todas as entradas (nome não vazio, opção, nota de 0 a 10)
 
-## Relatório
 
-Relatório técnico em LaTeX na pasta `relatorio/` (`relatorio.tex` e `relatorio.pdf`).
